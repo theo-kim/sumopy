@@ -11,6 +11,39 @@ git clone https://github.com/theo-kim/sumopy
 pip install sumopy
 ```
 
+## A Note about type checking
+
+Since this module overrides import behavior, it may create some false errors with type checking tools like MyPy and Pylance. Specifically, importing from the `sumo` pseudo-module leads to an error as the `sumo` module actually does not exist.
+
+To get past this and make the type checking work nromally, you can create a pretend module in your project directory called.
+
+1. Create a folder called `sumo`
+2. Create a type stub file: `__init__.pyi`. This willl cover all symbols found in `Merge.kif`
+3. Include the following code to silence submodule import errors:
+
+```python
+def __getattr__(name: str) -> Any: ...
+```
+
+An example of this pattern is included in this repository under the `sumo` folder. 
+
+4. If you plan on using additional sub-ontologies (i.e. `Cars.kif`, `Anatomy.kif`, etc.), you will have to create additional `.pyi` files for each sub-ontology which you plan on importing. 
+
+**Note** you can customize the name of the pseudo-module using the import configuration options to something other than the default `sumo` module name. In that case, the above instructions still work, just modify the directory name to match the custom pseudo-module name configured for the importer.
+
+### Shortcut!
+
+So, you are lazy and don't want to make each typing sub-file individually? If you import `sumopy.typing` it will automatically generate those type stubs for you based on your imports. 
+
+If you wrap it in a check for `TYPE_CHECKING` it will only generate these files when being run by a static type checker.
+
+```python
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING :
+    import sumopy.typing
+```
+
 ## Example
 
 Using SUMOPy is as easy as importing the base package, then importing any `.kif` file using the normal python import statement. You don't even need to have the SUMO ontology downloaded, the library will retrieve the most recent SUMO ontology is none exists in the current directory (all this behavior can be modified later)

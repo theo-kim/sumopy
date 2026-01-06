@@ -7,9 +7,13 @@ class KifParser:
         """
         Main entry point. Converts raw KIF text into a list of Abstract Syntax Trees (ASTs).
         """
+        # First tokenize the files
         tokens = KifParser._tokenize(text)
+        # Next build the AST, which is comprised of nested arrays representing parenthetical statements
         ast = KifParser._build_ast(tokens)
-        print(ast[0])
+        # Next extract all the unique symbols. NOTE that by convention,
+        #  labels formatted as "?X" are treated as variables
+        # Also note that strings are not treated as labels (either starting with ' or encapsulated with "")
         return ast
 
     @staticmethod
